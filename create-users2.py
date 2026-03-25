@@ -5,16 +5,21 @@ import re
 import sys
 
 def main():
-    # Ask user if they want dry-run mode
-    choice = input("Run in dry-run mode? (Y/N): ").strip().lower()
+    # wWe open the terminal device directly to ask the question
+    # This prevents the script from reading the answer from your input file
+    try:
+        with open('/dev/tty', 'r') as tty:
+            print("Run in dry-run mode? (Y/N): ", end="", flush=True)
+            choice = tty.readline().strip().lower()
+    except:
+        # If /dev/tty fails (like in some automated environments), default to dry-run
+        choice = 'y'
+    
     dry_run = (choice == 'y')
 
     for line in sys.stdin:
-
         # Check for comment lines
         match = re.match("^#", line)
-
-        # Split input into fields
         fields = line.strip().split(':')
 
         # Handle invalid or skipped lines
